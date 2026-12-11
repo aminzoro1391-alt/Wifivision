@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiFi Vision</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#07111e;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:22px;color:#35eaff;font-size:26px}
+.camera{
+ position:relative;width:92%;height:55vh;
+ margin:auto;background:#101e2d;
+ border:2px solid #1ce5e5;border-radius:18px;
+ overflow:hidden;
+}
+video{width:100%;height:100%;object-fit:cover}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.controls{padding:20px}
+button{
+ background:#12364a;color:#45efff;
+ border:1px solid #28ddeb;border-radius:12px;
+ padding:15px;margin:6px;font-size:16px;
+}
+button.active{background:#087b85;color:white}
+#status{color:#6fffa8;margin:15px}
+</style>
+</head>
+<body>
+<header>📡 WIFI VISION</header>
+
+<div class="camera">
+<video id="camera" autoplay playsinline muted></video>
+<canvas id="waves"></canvas>
+</div>
+
+<div class="controls">
+<button id="wifi" class="active" onclick="setMode('wifi')">WiFi Vision</button>
+<button id="human" onclick="setMode('human')">Human Detector</button>
+<br>
+<button onclick="startCamera()">📷 روشن کردن دوربین</button>
+<div id="status">حالت WiFi Vision فعال است</div>
+</div>
+
+<script>
+const video=document.getElementById('camera');
+const canvas=document.getElementById('waves');
+const ctx=canvas.getContext('2d');
+let mode='wifi',time=0;
+
+function setMode(m){
+ mode=m;
+ document.getElementById('wifi').classList.toggle('active',m==='wifi');
+ document.getElementById('human').classList.toggle('active',m==='human');
+ document.getElementById('status').textContent=
+ m==='wifi'?'نمایش گرافیکی امواج وای‌فای':'حالت نمایش دوربین برای بررسی انسان';
+}
+
+async function startCamera(){
+ try{
+ const stream=await navigator.mediaDevices.getUserMedia({video:true});
+ video.srcObject=stream;
+ document.getElementById('status').textContent='دوربین روشن شد';
+ }catch(e){
+ document.getElementById('status').textContent='دسترسی به دوربین ممکن نیست';
+ }
+}
+
+function draw(){
+ canvas.width=canvas.clientWidth;
+ canvas.height=canvas.clientHeight;
+ const w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);
+ time+=0.035;
+ if(mode==='wifi'){
+  for(let i=0;i<7;i++){
+   ctx.beginPath();
+   const radius=(time*55+i*55)%(Math.max(w,h));
+   ctx.arc(w/2,h/2,radius,0,Math.PI*2);
+   ctx.strokeStyle=`rgba(30,240,255,${1-radius/Math.max(w,h)})`;
+   ctx.lineWidth=2;
+   ctx.stroke();
+  }
+ }else{
+  ctx.strokeStyle='#40ff9c';
+  ctx.lineWidth=2;
+  ctx.setLineDash([8,8]);
+  ctx.strokeRect(w*.25,h*.12,w*.5,h*.76);
+  ctx.setLineDash([]);
+ }
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
